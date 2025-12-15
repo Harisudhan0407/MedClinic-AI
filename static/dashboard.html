@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MedClinic AI</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">🏥 MedClinic AI</div>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
+                <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
+                <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
+                <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
+                <li>
+                    <div class="language-selector">
+                        <button class="language-btn" id="languageBtn"><span id="currentLang">🌐 EN</span></button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
+                            <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
+                            <div class="language-option" onclick="selectLanguage('ta')">🇮🇳 தமிழ்</div>
+                            <div class="language-option" onclick="selectLanguage('te')">🇮🇳 తెలుగు</div>
+                            <div class="language-option" onclick="selectLanguage('es')">🇪🇸 Español</div>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1 data-i18n="nav_dashboard">Dashboard</h1>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-3 mt-3">
+                <a href="/diagnosis.html" class="card" style="text-decoration: none;">
+                    <div class="feature-icon">🤖</div>
+                    <h3>Start Diagnosis</h3>
+                    <p>Analyze your symptoms with AI</p>
+                </a>
+                <a href="/emergency.html" class="card" style="text-decoration: none;">
+                    <div class="feature-icon">🚑</div>
+                    <h3>Emergency</h3>
+                    <p>Book ambulance & find hospitals</p>
+                </a>
+                <a href="/insurance.html" class="card" style="text-decoration: none;">
+                    <div class="feature-icon">💰</div>
+                    <h3>Insurance</h3>
+                    <p>Estimate treatment costs</p>
+                </a>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card mt-4">
+                <h2>Recent Diagnoses</h2>
+                <div id="recentDiagnoses">
+                    <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">
+                        No recent diagnoses. Start a new diagnosis to see results here.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Health Tips -->
+            <div class="card mt-3">
+                <h2>Health Tips</h2>
+                <div class="grid grid-2 gap-2 mt-2">
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+                        <h4>💧 Stay Hydrated</h4>
+                        <p style="color: var(--text-secondary);">Drink at least 8 glasses of water daily</p>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+                        <h4>🏃 Exercise Regularly</h4>
+                        <p style="color: var(--text-secondary);">30 minutes of physical activity daily</p>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+                        <h4>🥗 Balanced Diet</h4>
+                        <p style="color: var(--text-secondary);">Include fruits and vegetables in meals</p>
+                    </div>
+                    <div style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+                        <h4>😴 Quality Sleep</h4>
+                        <p style="color: var(--text-secondary);">Get 7-8 hours of sleep each night</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="/js/translations.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/voice.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeIcon();
+        });
+
+        document.getElementById('languageBtn').addEventListener('click', () => {
+            document.getElementById('languageDropdown').classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.language-selector')) {
+                document.getElementById('languageDropdown').classList.remove('active');
+            }
+        });
+
+        function selectLanguage(lang) {
+            medclinic.changeLanguage(lang);
+            const langNames = { 'en': '🌐 EN', 'hi': '🌐 HI', 'ta': '🌐 TA', 'te': '🌐 TE', 'es': '🌐 ES' };
+            document.getElementById('currentLang').textContent = langNames[lang];
+            document.getElementById('languageDropdown').classList.remove('active');
+        }
+
+        function updateThemeIcon() {
+            const theme = medclinic.state.currentTheme;
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        const originalToggle = medclinic.toggleTheme;
+        medclinic.toggleTheme = function () {
+            originalToggle();
+            updateThemeIcon();
+        };
+    </script>
+</body>
+
+</html>

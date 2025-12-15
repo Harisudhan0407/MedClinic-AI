@@ -1,0 +1,34 @@
+                // Add hospital markers
+                hospitals.forEach((hospital, index) => {
+                    if (hospital.latitude && hospital.longitude) {
+                        const distanceKm = (hospital.distance / 1000).toFixed(2);
+                        const marker = L.marker([hospital.latitude, hospital.longitude], {
+                            icon: L.divIcon({
+                                className: 'custom-marker',
+                                html: '<div style="background: #EF4444; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🏥</div>',
+                                iconSize: [30, 30]
+                            })
+                        }).addTo(map);
+                        
+                        // Create directions URL for Google Maps
+                        const directionsUrl = userLocation 
+                            ? `https://www.google.com/maps/dir/?api=1&origin=${userLocation.latitude},${userLocation.longitude}&destination=${hospital.latitude},${hospital.longitude}&travelmode=driving`
+                            : `https://www.google.com/maps/search/?api=1&query=${hospital.latitude},${hospital.longitude}`;
+                        
+                        marker.bindPopup(`
+                            <div style="min-width: 220px;">
+                                <b style="font-size: 1.1rem;">${hospital.name}</b><br>
+                                <small style="color: #666;">${hospital.address}</small><br>
+                                <div style="margin: 8px 0;">
+                                    <span style="color: #4F46E5; font-weight: 600;">📍 ${distanceKm} km away</span>
+                                </div>
+                                ${hospital.phone ? `<div style="margin: 4px 0;"><span style="color: #666;">📞 ${hospital.phone}</span></div>` : ''}
+                                <a href="${directionsUrl}" target="_blank" 
+                                   style="display: inline-block; margin-top: 8px; padding: 8px 16px; background: #4F46E5; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 0.9rem;">
+                                    🧭 Get Directions
+                                </a>
+                            </div>
+                        `);
+                        markers.push(marker);
+                    }
+                });

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Services - MedClinic AI</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <!-- Leaflet CSS - Latest Version -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@latest/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">🏥 MedClinic AI</div>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
+                <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
+                <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
+                <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
+                <li>
+                    <div class="language-selector">
+                        <button class="language-btn" id="languageBtn"><span id="currentLang">🌐 EN</span></button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
+                            <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
+                            <div class="language-option" onclick="selectLanguage('ta')">🇮🇳 தமிழ்</div>
+                            <div class="language-option" onclick="selectLanguage('te')">🇮🇳 తెలుగు</div>
+                            <div class="language-option" onclick="selectLanguage('es')">🇪🇸 Español</div>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1 data-i18n="emergency_title">🚑 Emergency Services</h1>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-2 mt-3">
+                <div class="card" style="background: var(--gradient-secondary); color: white;">
+                    <h2>📞 Emergency Hotline</h2>
+                    <p style="font-size: 2rem; font-weight: 700;">108</p>
+                    <a href="tel:108" class="btn" style="background: white; color: var(--danger-color);">Call Now</a>
+                </div>
+                <div class="card">
+                    <h2 data-i18n="book_ambulance">Book Ambulance</h2>
+                    <button class="btn btn-danger btn-lg" onclick="showAmbulanceForm()">🚑 Book Now</button>
+                </div>
+            </div>
+
+            <!-- Nearby Hospitals -->
+            <div class="card mt-3">
+                <h2 data-i18n="nearby_hospitals">Nearby Hospitals</h2>
+                <button class="btn btn-primary mt-2" onclick="findNearbyHospitals()">
+                    📍 Find Hospitals Near Me
+                </button>
+
+                <!-- Manual Location Input (fallback) -->
+                <div class="mt-2"
+                    style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+                    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                        Or enter your location manually:
+                    </p>
+                    <div class="flex gap-2">
+                        <input type="text" class="form-input" id="manualLocation"
+                            placeholder="Enter city or place name (e.g., Coimbatore, Chennai)" style="flex: 1;">
+                        <button class="btn btn-outline" onclick="findHospitalsByPlace()">Search</button>
+                    </div>
+                    <small style="color: var(--text-secondary); font-size: 0.8rem;">
+                        💡 Tip: Enter any city, landmark, or address
+                    </small>
+                </div>
+
+                <div id="hospitalsSection" style="display: none;" class="mt-3">
+                    <div class="grid grid-2 gap-3">
+                        <div>
+                            <div class="map-container" id="mapContainer">
+                                <div
+                                    style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-secondary);">
+                                    <p>🗺️ Map will appear here</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="hospital-list" id="hospitalList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ambulance Booking Modal -->
+    <div class="modal" id="ambulanceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Book Ambulance</h2>
+                <button class="modal-close" onclick="closeAmbulanceForm()">×</button>
+            </div>
+            <form id="ambulanceForm" onsubmit="submitAmbulanceBooking(event)">
+                <div class="form-group">
+                    <label class="form-label">Patient Name *</label>
+                    <input type="text" class="form-input" id="patientName" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="tel" class="form-input" id="patientPhone" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pickup Location *</label>
+                    <input type="text" class="form-input" id="pickupLocation" required>
+                    <button type="button" class="btn btn-sm btn-outline mt-1" onclick="useCurrentLocation()">
+                        📍 Use Current Location
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Emergency Type *</label>
+                    <select class="form-select" id="emergencyType" required>
+                        <option value="">Select type</option>
+                        <option value="accident">Accident</option>
+                        <option value="cardiac">Cardiac Emergency</option>
+                        <option value="respiratory">Respiratory Distress</option>
+                        <option value="trauma">Trauma</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Additional Information</label>
+                    <textarea class="form-textarea" id="additionalInfo" rows="3"></textarea>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="btn btn-danger">🚑 Book Ambulance</button>
+                    <button type="button" class="btn btn-outline" onclick="closeAmbulanceForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Leaflet JS - Latest Version -->
+    <script src="https://unpkg.com/leaflet@latest/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/js/translations.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/voice.js"></script>
+    <script>
+        let userLocation = null;
+        let map = null;
+        let markers = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeIcon();
+        });
+
+        // Language selector
+        document.getElementById('languageBtn').addEventListener('click', () => {
+            document.getElementById('languageDropdown').classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.language-selector')) {
+                document.getElementById('languageDropdown').classList.remove('active');
+            }
+        });
+
+        function selectLanguage(lang) {
+            medclinic.changeLanguage(lang);
+            const langNames = { 'en': '🌐 EN', 'hi': '🌐 HI', 'ta': '🌐 TA', 'te': '🌐 TE', 'es': '🌐 ES' };
+            document.getElementById('currentLang').textContent = langNames[lang];
+            document.getElementById('languageDropdown').classList.remove('active');
+        }
+
+        function updateThemeIcon() {
+            const theme = medclinic.state.currentTheme;
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        const originalToggle = medclinic.toggleTheme;
+        medclinic.toggleTheme = function () {
+            originalToggle();
+            updateThemeIcon();
+        };
+
+        // Find nearby hospitals
+        async function findNearbyHospitals() {
+            try {
+                medclinic.showNotification('Getting your location...', 'info');
+                userLocation = await medclinic.getCurrentLocation();
+
+                medclinic.showNotification('Finding nearby hospitals...', 'info');
+                const hospitals = await medclinic.getNearbyHospitals(
+                    userLocation.latitude,
+                    userLocation.longitude
+                );
+
+                displayHospitals(hospitals);
+                document.getElementById('hospitalsSection').style.display = 'block';
+            } catch (error) {
+                console.error('Error finding hospitals:', error);
+                medclinic.showNotification('Could not get location. Please allow location access or enter coordinates manually.', 'warning');
+
+                // Show fallback hospitals at a default location (Coimbatore, India)
+                const fallbackHospitals = await medclinic.getNearbyHospitals(11.0168, 76.9558);
+                displayHospitals(fallbackHospitals);
+                document.getElementById('hospitalsSection').style.display = 'block';
+            }
+        }
+
+        // Search by place name
+        async function findHospitalsByPlace() {
+            const placeName = document.getElementById('manualLocation').value.trim();
+
+            if (!placeName) {
+                medclinic.showNotification('Please enter a place name', 'error');
+                return;
+            }
+
+            try {
+                medclinic.showNotification('Finding location...', 'info');
+
+                // Use Maptiler Geocoding API to convert place name to coordinates
+                const apiKey = 'zYIHuSRmnVLlhDSFbnYN';
+                const geocodeUrl = `https://api.maptiler.com/geocoding/${encodeURIComponent(placeName)}.json?key=${apiKey}`;
+
+                const response = await fetch(geocodeUrl);
+                const data = await response.json();
+
+                if (data.features && data.features.length > 0) {
+                    const coords = data.features[0].geometry.coordinates;
+                    const lng = coords[0];
+                    const lat = coords[1];
+
+                    userLocation = { latitude: lat, longitude: lng };
+
+                    medclinic.showNotification(`Found: ${data.features[0].place_name}`, 'success');
+
+                    // Find hospitals near this location
+                    const hospitals = await medclinic.getNearbyHospitals(lat, lng);
+                    displayHospitals(hospitals);
+                    document.getElementById('hospitalsSection').style.display = 'block';
+                } else {
+                    medclinic.showNotification('Location not found. Please try a different place name.', 'error');
+                }
+            } catch (error) {
+                console.error('Error geocoding place:', error);
+                medclinic.showNotification('Failed to find location. Please try again.', 'error');
+            }
+        }
+
+        function displayHospitals(hospitals) {
+            const list = document.getElementById('hospitalList');
+            const mapContainer = document.getElementById('mapContainer');
+            list.innerHTML = '';
+
+            if (!hospitals || hospitals.length === 0) {
+                list.innerHTML = '<p>No hospitals found nearby</p>';
+                return;
+            }
+
+            // Create Leaflet map with satellite view
+            mapContainer.innerHTML = '<div id="leafletMap" style="width: 100%; height: 100%; border-radius: var(--radius-lg);"></div>';
+
+            // Initialize map
+            setTimeout(() => {
+                const centerLat = userLocation ? userLocation.latitude : hospitals[0].latitude;
+                const centerLng = userLocation ? userLocation.longitude : hospitals[0].longitude;
+
+                // Clear existing map if any
+                if (map) {
+                    map.remove();
+                }
+
+                map = L.map('leafletMap').setView([centerLat, centerLng], 13);
+
+                // Add satellite tile layer (using ESRI World Imagery)
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: 'Tiles &copy; Esri',
+                    maxZoom: 18
+                }).addTo(map);
+
+                // Add labels overlay
+                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+                    attribution: '',
+                    maxZoom: 18
+                }).addTo(map);
+
+                // Clear existing markers
+                markers.forEach(marker => marker.remove());
+                markers = [];
+
+                // Add user location marker
+                if (userLocation) {
+                    const userMarker = L.marker([userLocation.latitude, userLocation.longitude], {
+                        icon: L.divIcon({
+                            className: 'custom-marker',
+                            html: '<div style="background: #4F46E5; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3);"></div>',
+                            iconSize: [20, 20]
+                        })
+                    }).addTo(map);
+                    userMarker.bindPopup('<b>Your Location</b>');
+                    markers.push(userMarker);
+                }
+
+                // Add hospital markers
+                hospitals.forEach((hospital, index) => {
+                    if (hospital.latitude && hospital.longitude) {
+                        const distanceKm = (hospital.distance / 1000).toFixed(2);
+                        const marker = L.marker([hospital.latitude, hospital.longitude], {
+                            icon: L.divIcon({
+                                className: 'custom-marker',
+                                html: '<div style="background: #EF4444; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">🏥</div>',
+                                iconSize: [30, 30]
+                            })
+                        }).addTo(map);
+
+                        // Create directions URL for Google Maps
+                        const directionsUrl = userLocation
+                            ? `https://www.google.com/maps/dir/?api=1&origin=${userLocation.latitude},${userLocation.longitude}&destination=${hospital.latitude},${hospital.longitude}&travelmode=driving`
+                            : `https://www.google.com/maps/search/?api=1&query=${hospital.latitude},${hospital.longitude}`;
+
+                        marker.bindPopup(`
+                            <div style="min-width: 220px; padding: 4px;">
+                                <b style="font-size: 1.1rem; color: #1a1a1a;">${hospital.name}</b><br>
+                                <small style="color: #666;">${hospital.address}</small><br>
+                                <div style="margin: 8px 0;">
+                                    <span style="color: #4F46E5; font-weight: 600;">📍 ${distanceKm} km away</span>
+                                </div>
+                                ${hospital.phone ? `<div style="margin: 4px 0;"><span style="color: #666;">📞 ${hospital.phone}</span></div>` : ''}
+                                <a href="${directionsUrl}" target="_blank" 
+                                   style="display: inline-block; margin-top: 10px; padding: 10px 18px; background: #4F46E5; color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+                                    🧭 Get Directions
+                                </a>
+                            </div>
+                        `);
+                        markers.push(marker);
+                    }
+                });
+            }, 100);
+
+            hospitals.forEach(hospital => {
+                const item = document.createElement('div');
+                item.className = 'hospital-item';
+
+                // Convert distance to km
+                const distanceKm = (hospital.distance / 1000).toFixed(2);
+
+                item.innerHTML = `
+                    <div class="hospital-name">${hospital.name}</div>
+                    <p style="color: var(--text-secondary); margin: 0.5rem 0;">${hospital.address}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="hospital-distance">📍 ${distanceKm} km away</span>
+                        ${hospital.phone ? `<a href="tel:${hospital.phone}" class="btn btn-sm btn-primary">📞 Call</a>` : ''}
+                    </div>
+                    ${hospital.rating ? `<div class="mt-1"><span style="color: var(--warning-color);">⭐ ${hospital.rating}</span></div>` : ''}
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // Ambulance booking
+        function showAmbulanceForm() {
+            document.getElementById('ambulanceModal').classList.add('active');
+        }
+
+        function closeAmbulanceForm() {
+            document.getElementById('ambulanceModal').classList.remove('active');
+        }
+
+        async function useCurrentLocation() {
+            try {
+                const location = await medclinic.getCurrentLocation();
+                document.getElementById('pickupLocation').value = `${location.latitude}, ${location.longitude}`;
+                medclinic.showNotification('Location set', 'success');
+            } catch (error) {
+                medclinic.showNotification('Could not get location', 'error');
+            }
+        }
+
+        async function submitAmbulanceBooking(event) {
+            event.preventDefault();
+
+            const bookingData = {
+                patient_name: document.getElementById('patientName').value,
+                patient_phone: document.getElementById('patientPhone').value,
+                pickup_location: {
+                    address: document.getElementById('pickupLocation').value
+                },
+                emergency_type: document.getElementById('emergencyType').value,
+                additional_info: document.getElementById('additionalInfo').value,
+                severity: 'high'
+            };
+
+            try {
+                const result = await medclinic.bookAmbulance(bookingData);
+
+                if (result) {
+                    medclinic.showNotification('Ambulance booked successfully! ETA: 15-20 minutes', 'success');
+                    closeAmbulanceForm();
+                    document.getElementById('ambulanceForm').reset();
+
+                    // Show confirmation
+                    alert(`Ambulance Booked!\n\nBooking ID: ${result.booking_id}\nEstimated Arrival: ${result.estimated_arrival}\n\nPlease stay at the pickup location.`);
+                }
+            } catch (error) {
+                medclinic.showNotification('Failed to book ambulance', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Estimation - MedClinic AI</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <div class="navbar-brand">🏥 MedClinic AI</div>
+            <ul class="navbar-menu">
+                <li><a href="/" class="navbar-link" data-i18n="nav_home">Home</a></li>
+                <li><a href="/dashboard.html" class="navbar-link" data-i18n="nav_dashboard">Dashboard</a></li>
+                <li><a href="/diagnosis.html" class="navbar-link" data-i18n="nav_diagnosis">Diagnosis</a></li>
+                <li><a href="/emergency.html" class="navbar-link" data-i18n="nav_emergency">Emergency</a></li>
+                <li><a href="/insurance.html" class="navbar-link" data-i18n="nav_insurance">Insurance</a></li>
+                <li>
+                    <div class="language-selector">
+                        <button class="language-btn" id="languageBtn"><span id="currentLang">🌐 EN</span></button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option" onclick="selectLanguage('en')">🇬🇧 English</div>
+                            <div class="language-option" onclick="selectLanguage('hi')">🇮🇳 हिंदी</div>
+                            <div class="language-option" onclick="selectLanguage('ta')">🇮🇳 தமிழ்</div>
+                            <div class="language-option" onclick="selectLanguage('te')">🇮🇳 తెలుగు</div>
+                            <div class="language-option" onclick="selectLanguage('es')">🇪🇸 Español</div>
+                        </div>
+                    </div>
+                </li>
+                <li>
+                    <button class="theme-toggle" onclick="medclinic.toggleTheme()" title="Toggle Theme">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <section class="section">
+        <div class="container">
+            <h1 data-i18n="insurance_title">💰 Insurance Estimation</h1>
+
+            <!-- Insurance Provider Selection -->
+            <div class="card mt-3">
+                <h2 data-i18n="select_provider">Select Insurance Provider</h2>
+                <div class="form-group mt-2">
+                    <select class="form-select" id="insuranceProvider">
+                        <option value="none">No Insurance</option>
+                        <option value="star_health">Star Health Insurance</option>
+                        <option value="hdfc_ergo">HDFC ERGO Health</option>
+                        <option value="icici_lombard">ICICI Lombard Health</option>
+                        <option value="max_bupa">Max Bupa Health</option>
+                    </select>
+                </div>
+
+                <!-- Diagnosis Input -->
+                <div class="form-group">
+                    <label class="form-label">Diagnosis/Condition</label>
+                    <input type="text" class="form-input" id="diagnosisInput"
+                        placeholder="E.g., Fever, Diabetes, Hypertension">
+                </div>
+
+                <!-- Additional Tests -->
+                <div class="form-group">
+                    <label class="form-label">Additional Tests Required</label>
+                    <div class="grid grid-2 gap-2 mt-2">
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" value="blood_test"> Blood Test
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" value="xray"> X-Ray
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" value="ct_scan"> CT Scan
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" value="mri"> MRI
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" value="ultrasound"> Ultrasound
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" value="ecg"> ECG
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-lg" onclick="calculateEstimate()">
+                    <span data-i18n="estimate_cost">Calculate Estimate</span>
+                </button>
+            </div>
+
+            <!-- Results -->
+            <div id="estimationResults" style="display: none;" class="card mt-3">
+                <h2>Cost Estimation</h2>
+
+                <div class="cost-breakdown">
+                    <h3>Breakdown</h3>
+                    <div id="costBreakdown"></div>
+
+                    <div class="mt-3" style="padding-top: 1rem; border-top: 2px solid var(--border-color);">
+                        <div class="cost-item">
+                            <span data-i18n="total_cost">Total Cost:</span>
+                            <strong id="totalCost">₹0</strong>
+                        </div>
+                        <div class="cost-item">
+                            <span data-i18n="insurance_coverage">Insurance Coverage:</span>
+                            <strong id="insuranceCoverage" style="color: var(--success-color);">₹0</strong>
+                        </div>
+                        <div class="cost-item">
+                            <span data-i18n="patient_payment">Your Payment:</span>
+                            <strong id="patientPayment"
+                                style="color: var(--primary-color); font-size: 1.5rem;">₹0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3"
+                    style="padding: 1rem; background: var(--bg-secondary); border-radius: var(--radius-md);">
+                    <p style="font-size: 0.875rem; color: var(--text-secondary);">
+                        <strong>Note:</strong> This is an estimated cost. Actual costs may vary based on hospital,
+                        doctor fees, and specific treatment requirements. Please verify with your insurance provider.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Insurance Providers Info -->
+            <div class="card mt-3">
+                <h2>Available Insurance Providers</h2>
+                <div id="providersInfo" class="grid grid-2 gap-3 mt-2"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="/js/translations.js"></script>
+    <script src="/js/main.js"></script>
+    <script src="/js/voice.js"></script>
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateThemeIcon();
+            loadInsuranceProviders();
+        });
+
+        // Language selector
+        document.getElementById('languageBtn').addEventListener('click', () => {
+            document.getElementById('languageDropdown').classList.toggle('active');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.language-selector')) {
+                document.getElementById('languageDropdown').classList.remove('active');
+            }
+        });
+
+        function selectLanguage(lang) {
+            medclinic.changeLanguage(lang);
+            const langNames = { 'en': '🌐 EN', 'hi': '🌐 HI', 'ta': '🌐 TA', 'te': '🌐 TE', 'es': '🌐 ES' };
+            document.getElementById('currentLang').textContent = langNames[lang];
+            document.getElementById('languageDropdown').classList.remove('active');
+        }
+
+        function updateThemeIcon() {
+            const theme = medclinic.state.currentTheme;
+            document.getElementById('themeIcon').textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        const originalToggle = medclinic.toggleTheme;
+        medclinic.toggleTheme = function () {
+            originalToggle();
+            updateThemeIcon();
+        };
+
+        // Load insurance providers
+        async function loadInsuranceProviders() {
+            try {
+                const providers = await medclinic.getInsuranceProviders();
+                const container = document.getElementById('providersInfo');
+                container.innerHTML = '';
+
+                providers.forEach(provider => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h4>${provider.name}</h4>
+                        <p style="color: var(--text-secondary); margin: 0.5rem 0;">
+                            Coverage: <strong>${provider.coverage_percentage}%</strong>
+                        </p>
+                        <p style="color: var(--text-secondary);">
+                            Max Coverage: <strong>${medclinic.formatCurrency(provider.max_coverage)}</strong>
+                        </p>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading providers:', error);
+            }
+        }
+
+        // Calculate estimate
+        async function calculateEstimate() {
+            const provider = document.getElementById('insuranceProvider').value;
+            const diagnosis = document.getElementById('diagnosisInput').value;
+
+            // Get selected tests
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const additionalTests = Array.from(checkboxes).map(cb => cb.value);
+
+            if (!diagnosis) {
+                medclinic.showNotification('Please enter a diagnosis or condition', 'warning');
+                return;
+            }
+
+            try {
+                // Determine severity based on diagnosis keywords
+                const diagnosisLower = diagnosis.toLowerCase();
+                let severity = 'mild';
+                let emergencyLevel = 'normal';
+
+                // Severe conditions
+                if (diagnosisLower.includes('cancer') || diagnosisLower.includes('heart attack') ||
+                    diagnosisLower.includes('stroke') || diagnosisLower.includes('severe') ||
+                    diagnosisLower.includes('critical') || diagnosisLower.includes('emergency')) {
+                    severity = 'severe';
+                    emergencyLevel = 'high';
+                }
+                // Moderate conditions
+                else if (diagnosisLower.includes('diabetes') || diagnosisLower.includes('hypertension') ||
+                    diagnosisLower.includes('pneumonia') || diagnosisLower.includes('bronchitis') ||
+                    diagnosisLower.includes('moderate') || diagnosisLower.includes('infection')) {
+                    severity = 'moderate';
+                }
+
+                // Create diagnosis data with severity
+                const diagnosisData = {
+                    possible_diagnoses: [{
+                        condition: diagnosis,
+                        severity: severity
+                    }],
+                    recommended_tests: additionalTests.map(test => ({ test })),
+                    emergency_level: emergencyLevel
+                };
+
+                console.log('Diagnosis data for insurance:', diagnosisData);
+
+                const estimation = await medclinic.estimateCost(diagnosisData, provider, additionalTests);
+
+                if (estimation) {
+                    displayEstimation(estimation);
+                    medclinic.showNotification('Estimation calculated', 'success');
+                }
+            } catch (error) {
+                console.error('Error calculating estimate:', error);
+                medclinic.showNotification('Failed to calculate estimate', 'error');
+            }
+        }
+
+        function displayEstimation(estimation) {
+            document.getElementById('estimationResults').style.display = 'block';
+            document.getElementById('estimationResults').scrollIntoView({ behavior: 'smooth' });
+
+            // Breakdown
+            const breakdown = document.getElementById('costBreakdown');
+            breakdown.innerHTML = '';
+
+            if (estimation.cost_breakdown) {
+                estimation.cost_breakdown.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'cost-item';
+                    div.innerHTML = `
+                        <span>${item.item}</span>
+                        <span>${medclinic.formatCurrency(item.cost)}</span>
+                    `;
+                    breakdown.appendChild(div);
+                });
+            }
+
+            // Totals
+            document.getElementById('totalCost').textContent = medclinic.formatCurrency(estimation.total_cost);
+            document.getElementById('insuranceCoverage').textContent = medclinic.formatCurrency(estimation.insurance_coverage);
+            document.getElementById('patientPayment').textContent = medclinic.formatCurrency(estimation.patient_payment);
+        }
+    </script>
+</body>
+
+</html>
